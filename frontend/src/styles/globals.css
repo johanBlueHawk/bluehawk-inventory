@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bluehawk-navy: #1f2f4a;
+  --bluehawk-deep: #202b63;
+  --bluehawk-blue: #0e80be;
+  --bluehawk-sky: #8bc6e9;
+  --bluehawk-ink: #2d4057;
+  --bluehawk-muted: #6f7f91;
+  --bluehawk-surface: #ffffff;
+  --bluehawk-soft: #f4f8fb;
+  --bluehawk-line: #d9e3eb;
+}
+
+/* iOS Touch optimization */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bluehawk-soft);
+  color: var(--bluehawk-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Modern Pill styling */
+.nav-pill {
+  transition: all 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-pill-active {
+  background: linear-gradient(135deg, #1f2f4a 0%, #202b63 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(31, 47, 74, 0.15);
+}
+
+/* Touch feedback */
+.ios-press {
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), opacity 150ms ease;
+}
+
+.ios-press:active {
+  transform: scale(0.97);
+  opacity: 0.9;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4f8fb;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d9e3eb;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6f7f91;
+}
+
+/* Smooth modal backdrop blur */
+.ios-backdrop {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* prefers-reduced-motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
