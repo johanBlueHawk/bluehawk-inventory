@@ -82,7 +82,7 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({ isOpen, onClose })
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
-            <span>1. Custodia (15 Días)</span>
+            <span>1. Custodia</span>
           </button>
 
           <button
@@ -258,7 +258,7 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({ isOpen, onClose })
             </div>
           )}
 
-          {/* TAB 1: USAGE & CUSTODY (15 DAYS & CLEANLINESS) */}
+          {/* TAB 1: USAGE & CUSTODY */}
           {activePolicyTab === 'usage' && (
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="p-4 rounded-2xl bg-bluehawk-soft border border-bluehawk-sky/40">
@@ -271,19 +271,7 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({ isOpen, onClose })
                 </p>
               </div>
 
-              {/* 15 Days & Cleanliness Rule Highlights */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
-                  <div className="flex items-center gap-2 text-amber-900 font-bold text-xs">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>Regla Estricta de Préstamo (15 Días)</span>
-                  </div>
-                  <p className="text-[11px] text-amber-800 mt-1.5 leading-relaxed">
-                    Ningún colaborador o técnico puede retener equipos portátiles, consolas/juegos, herramientas de fibra/red o hardware de laboratorio por <strong>más de 15 días continuos</strong>. Al término del día 15, debe ser devuelto físicamente a Johan Vasquez para reingreso o renovación autorizada por Wirton o Danilo Baez.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
                   <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>Cuidado e Higiene del Hardware</span>
@@ -291,7 +279,6 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({ isOpen, onClose })
                   <p className="text-[11px] text-emerald-800 mt-1.5 leading-relaxed">
                     Queda estrictamente prohibido ensuciar, manchar con comida o líquidos, rayar o exponer a polvo excesivo los activos de la empresa. Todo equipo debe devolverse en perfecto estado estético y de limpieza.
                   </p>
-                </div>
               </div>
 
               <section className="space-y-2">
@@ -375,13 +362,6 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({ isOpen, onClose })
                       <td className="p-2.5"><span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px]">Alto</span></td>
                       <td className="p-2.5 text-bluehawk-muted">Etiquetas QR térmicas obligatorias, asignación nominal e inventario físico semestral.</td>
                       <td className="p-2.5 font-semibold text-bluehawk-navy">Johan / Danilo</td>
-                    </tr>
-                    <tr className="hover:bg-bluehawk-soft/50">
-                      <td className="p-2.5 font-bold text-bluehawk-navy">Custodia Temporal</td>
-                      <td className="p-2.5 text-bluehawk-ink">Retención de equipos por más de 15 días continuos.</td>
-                      <td className="p-2.5"><span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold text-[10px]">Medio</span></td>
-                      <td className="p-2.5 text-bluehawk-muted">Bloqueo de nuevas solicitudes, verificación física al día 15 y reporte a Dirección.</td>
-                      <td className="p-2.5 font-semibold text-bluehawk-navy">Johan / Wirton</td>
                     </tr>
                     <tr className="hover:bg-bluehawk-soft/50">
                       <td className="p-2.5 font-bold text-bluehawk-navy">Hardware y Estética</td>

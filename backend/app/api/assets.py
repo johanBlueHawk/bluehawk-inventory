@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_, desc, asc, func
@@ -11,37 +11,6 @@ from app.api.asset_codes import asset_detail_query, generate_internal_code
 from app.api.auth import get_current_user, reject_consulta
 
 router = APIRouter(prefix="/assets", tags=["assets"])
-LOAN_DAYS = 15
-STATUSES_THAT_CLOSE_LOAN = (
-    AssetStatus.ACTIVO.value,
-    AssetStatus.EN_ALMACEN.value,
-    AssetStatus.RETIRADO.value,
-    AssetStatus.DESECHADO.value,
-)
-
-# Indica si el artículo está asignado por estado o por un nombre de responsable.
-# Devuelve True cuando corresponde abrir o conservar el préstamo.
-def person_holds_asset(status: Optional[str], assigned_to: Optional[str]) -> bool:
-    return status == AssetStatus.ASIGNADO.value or bool(assigned_to and assigned_to.strip())
-
-# Abre un préstamo de 15 días si está asignado y todavía no tiene fecha de inicio.
-# Devuelve inicio y vencimiento. Si no aplica, devuelve las mismas fechas recibidas.
-def ensure_loan_window(start: Optional[datetime], due: Optional[datetime], assigned: bool):
-    if assigned and not start:
-        start = datetime.now(timezone.utc)
-        due = start + timedelta(days=LOAN_DAYS)
-    return start, due
-
-# Después de editar, abre 15 días si queda asignado sin inicio, o cierra el préstamo si volvió a stock o se retiró.
-# No devuelve nada. Modifica las fechas del artículo.
-def apply_loan_on_update(asset: Asset) -> None:
-    if person_holds_asset(asset.status, asset.assigned_to):
-        start, due = ensure_loan_window(asset.loan_start_date, asset.loan_due_date, True)
-        asset.loan_start_date = start
-        asset.loan_due_date = due
-    elif asset.status in STATUSES_THAT_CLOSE_LOAN:
-        asset.loan_start_date = None
-        asset.loan_due_date = None
 
 # Busca un número de serie ya registrado, sin distinguir mayúsculas ni espacios.
 # Devuelve si existe y, cuando existe, el id, el código interno y el nombre.
@@ -120,7 +89,7 @@ def get_assets(
 
     return stmt.all()
 
-# Registra un artículo, rechaza serie o MAC duplicadas y abre el préstamo de 15 días si queda asignado.
+# Registra un artículo y rechaza serie o MAC duplicadas.
 # Devuelve el artículo creado, con su código interno y la bitácora de alta.
 @router.post("/", response_model=AssetResponse, status_code=status.HTTP_201_CREATED)
 def create_asset(
@@ -149,12 +118,6 @@ def create_asset(
 
     internal_code = generate_internal_code(db)
 
-    loan_start, loan_due = ensure_loan_window(
-        asset_in.loan_start_date,
-        asset_in.loan_due_date,
-        person_holds_asset(asset_in.status, asset_in.assigned_to),
-    )
-
     new_asset = Asset(
         internal_code=internal_code,
         name=asset_in.name,
@@ -167,8 +130,8 @@ def create_asset(
         location_id=asset_in.location_id,
         status=asset_in.status or AssetStatus.ACTIVO.value,
         assigned_to=asset_in.assigned_to,
-        loan_start_date=loan_start,
-        loan_due_date=loan_due,
+        loan_start_date=asset_in.loan_start_date,
+        loan_due_date=asset_in.loan_due_date,
         purchase_date=asset_in.purchase_date,
         warranty_expiry=asset_in.warranty_expiry,
         supplier=asset_in.supplier,
@@ -218,7 +181,7 @@ def get_asset_by_id(asset_id: int, db: Session = Depends(get_db), current_user: 
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
     return asset
 
-# Actualiza los campos enviados, anota cada cambio en la bitácora y ajusta el plazo de préstamo.
+# Actualiza los campos enviados y anota cada cambio en la bitácora.
 # Devuelve el artículo ya guardado.
 @router.put("/{asset_id}", response_model=AssetResponse)
 def update_asset(
@@ -260,8 +223,6 @@ def update_asset(
                 new_value=str(new_val) if new_val is not None else "Ninguno",
                 created_at=datetime.now(timezone.utc)
             ))
-
-    apply_loan_on_update(asset)
 
     asset.updated_at = datetime.now(timezone.utc)
     db.commit()

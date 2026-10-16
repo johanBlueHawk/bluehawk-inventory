@@ -24,7 +24,7 @@ De conformidad con las normas institucionales de Blue Hawk Technologies, el gobi
 | **Oficial de Seguridad y Cumplimiento de Políticas** | **Johan Vasquez** | Jefe de Operaciones IT / Administrador | Auditoría de inventario, seguridad de servidor, revisión semestral obligatoria y control de préstamos temporales. |
 | **Dirección General / Alta Gerencia** | **Wirton Baez** | Director General / Admin | Aprobación de presupuestos, excepciones de préstamo y directivas institucionales. |
 | **Dirección General / Alta Gerencia** | **Danilo Baez** | Director General / Admin | Aprobación de presupuestos, excepciones de préstamo y directivas institucionales. |
-| **Responsables de Activo en Custodia** | *Colaboradores Asignados* | Técnico / Encargado | Custodia nominal registrada en *"Asignado A"*, cuidado físico y devolución en un plazo máximo de 15 días. |
+| **Responsables de Activo en Custodia** | *Colaboradores Asignados* | Técnico / Encargado | Custodia nominal registrada en *"Asignado A"* y cuidado físico del equipo. |
 
 ---
 
@@ -35,7 +35,7 @@ El repositorio cuenta con documentación exhaustiva para todas las áreas técni
 | Documento | Audiencia / Ámbito | Contenido Principal |
 | :--- | :--- | :--- |
 | **[`GUIA_EJECUTIVA_PARA_LA_DIRECCION.md`](GUIA_EJECUTIVA_PARA_LA_DIRECCION.md)** | **Dirección General (Wirton y Danilo Baez)** | **Dossier Ejecutivo: Propósito de la plataforma, cómo usarla paso a paso, credenciales de directores, exportación a Excel y políticas.** |
-| **[`POLITICS.md`](POLITICS.md)** | Corporativo Obligatorio | Regla de 15 días de préstamo, higiene de hardware, matriz de riesgos Dell PowerEdge (R-01 a R-09), transparencia de IA y regulación de APIs externas. |
+| **[`POLITICS.md`](POLITICS.md)** | Corporativo Obligatorio | Higiene de hardware, matriz de riesgos Dell PowerEdge (R-01 a R-09), transparencia de IA y regulación de APIs externas. |
 | **[`SECURITY.md`](SECURITY.md)** | Ciberseguridad Blue Hawk | Políticas de autenticación JWT dual, bloqueo por fuerza bruta, blindaje OWASP Top 10, cookies `__Host-`, seguridad de red y trazabilidad inmutable. |
 | **[`SECURITY_GENERAL.md`](SECURITY_GENERAL.md)** | **Universal / Proyectos Personales** | Plantilla portable para proyectos de Johan Vasquez con Términos de Uso, Política de Privacidad, OWASP, MFA y cookies seguras. |
 | **[`APPLE_DESIGN.md`](APPLE_DESIGN.md)** | Diseño Blue Hawk Inventory | Especificación de diseño Apple HIG, squircle radii (54/22/12px), tracking negativo, recetas TypeScript, SEO y rendimiento. |
@@ -146,7 +146,6 @@ El sistema cuenta con 4 niveles de acceso basados en RBAC:
 
 ## 📋 Reglas Críticas de Inventario
 
-1. **Límite de Préstamo Temporal**: Ningún colaborador puede retener un equipo en préstamo temporal por más de **quince (15) días continuos**.
-2. **Cuidado Físico Obligatorio**: Prohibido ensuciar, derramar comida/líquidos o maltratar activos de la compañía.
-3. **Etiquetado QR**: Todo equipo debe llevar adherida su etiqueta adhesiva `BH-YYYY-XXXX` generada e impresa desde el sistema.
-4. **Respaldo Semestral**: Auditoría física e inspección de políticas cada seis (6) meses encabezada por Johan Vasquez.
+1. **Cuidado Físico Obligatorio**: Prohibido ensuciar, derramar comida/líquidos o maltratar activos de la compañía.
+2. **Etiquetado QR**: Todo equipo debe llevar adherida su etiqueta adhesiva `BH-YYYY-XXXX` generada e impresa desde el sistema.
+3. **Respaldo Semestral**: Auditoría física e inspección de políticas cada seis (6) meses encabezada por Johan Vasquez.

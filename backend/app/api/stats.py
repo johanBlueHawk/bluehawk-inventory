@@ -9,7 +9,7 @@ from app.api.auth import get_current_user
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 
-# Cuenta artículos por estado, préstamos vencidos, categorías y la actividad reciente.
+# Cuenta artículos por estado, categorías y la actividad reciente.
 # Devuelve los contadores, el top de categorías y las últimas altas y bitácoras.
 @router.get("/dashboard")
 def get_dashboard_metrics(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> Dict[str, Any]:
@@ -21,17 +21,6 @@ def get_dashboard_metrics(db: Session = Depends(get_db), current_user: User = De
     repairing_assets = db.query(Asset).filter(Asset.status == AssetStatus.EN_REPARACION.value).count()
     new_assets = db.query(Asset).filter(Asset.status == AssetStatus.NUEVO.value).count()
     retired_assets = db.query(Asset).filter(Asset.status.in_([AssetStatus.RETIRADO.value, AssetStatus.DESECHADO.value])).count()
-    from datetime import datetime, timezone
-    from sqlalchemy import or_
-    now = datetime.now(timezone.utc)
-    active_loans = db.query(Asset).filter(
-        or_(Asset.status == AssetStatus.ASIGNADO.value, Asset.assigned_to.isnot(None)),
-        Asset.loan_due_date.isnot(None)
-    ).count()
-    overdue_loans = db.query(Asset).filter(
-        or_(Asset.status == AssetStatus.ASIGNADO.value, Asset.assigned_to.isnot(None)),
-        Asset.loan_due_date < now
-    ).count()
 
     # Category counts
     category_counts = (
@@ -69,9 +58,7 @@ def get_dashboard_metrics(db: Session = Depends(get_db), current_user: User = De
             "danado": damaged_assets,
             "en_reparacion": repairing_assets,
             "nuevo": new_assets,
-            "retirado": retired_assets,
-            "prestamos_activos": active_loans,
-            "prestamos_vencidos": overdue_loans
+            "retirado": retired_assets
         },
         "by_category": [{"category": name, "count": count} for name, count in category_counts],
         "recent_assets": [

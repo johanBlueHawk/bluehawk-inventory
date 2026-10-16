@@ -338,14 +338,13 @@ def test_password_policy_enforcement_minimum_8_chars():
     assert res.status_code == 400
     assert "8 caracteres" in res.json()["detail"]
 
-def test_loan_policy_15_days_auto_tracking():
+def test_assigned_asset_does_not_open_a_loan():
     import uuid
     headers = get_auth_headers()
     uid = uuid.uuid4().hex[:6]
 
-    # Create an assigned asset
     payload = {
-        "name": f"Laptop Loan Test {uid}",
+        "name": f"Laptop Asignada {uid}",
         "category_id": 1,
         "location_id": 1,
         "status": "Asignado",
@@ -354,14 +353,8 @@ def test_loan_policy_15_days_auto_tracking():
     res = client.post("/api/v1/assets/", json=payload, headers=headers)
     assert res.status_code == 201
     data = res.json()
-    assert data["loan_start_date"] is not None
-    assert data["loan_due_date"] is not None
-    # Verify loan_due_date is ~15 days after loan_start_date
-    from datetime import datetime
-    start = datetime.fromisoformat(data["loan_start_date"].replace("Z", "+00:00"))
-    due = datetime.fromisoformat(data["loan_due_date"].replace("Z", "+00:00"))
-    diff_days = (due - start).days
-    assert diff_days == 15
+    assert data["loan_start_date"] is None
+    assert data["loan_due_date"] is None
 
 def test_assets_pagination():
     headers = get_auth_headers()

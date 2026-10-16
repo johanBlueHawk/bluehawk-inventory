@@ -64,7 +64,7 @@ class Location(Base):
 
     assets = relationship("Asset", back_populates="location")
 
-# Artículo del inventario: código interno, serie, MAC, estado, asignación y préstamo.
+# Artículo del inventario: código interno, serie, MAC, estado y asignación.
 class Asset(Base):
     __tablename__ = "assets"
 
