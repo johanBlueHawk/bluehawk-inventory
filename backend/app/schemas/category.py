@@ -1,24 +1,24 @@
 from typing import Optional
 from pydantic import BaseModel
 
+# Nombre, icono y descripción de una categoría.
 class CategoryBase(BaseModel):
-    """Nombre, icono y descripción de una categoría."""
     name: str
     icon: Optional[str] = "box"
     description: Optional[str] = None
 
+# Cuerpo para crear una categoría. Hereda los campos de CategoryBase.
 class CategoryCreate(CategoryBase):
-    """Cuerpo para crear una categoría. Hereda los campos de CategoryBase."""
     pass
 
+# Cambios parciales de una categoría. Los campos omitidos no se tocan.
 class CategoryUpdate(BaseModel):
-    """Cambios parciales de una categoría. Los campos omitidos no se tocan."""
     name: Optional[str] = None
     icon: Optional[str] = None
     description: Optional[str] = None
 
+# Categoría guardada, con su id.
 class CategoryResponse(CategoryBase):
-    """Categoría guardada, con su id."""
     id: int
 
     class Config:

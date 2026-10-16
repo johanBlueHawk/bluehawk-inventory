@@ -5,8 +5,8 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+# Lee la configuración del proceso y de los archivos .env: secretos, base de datos, CORS y Vision.
 class Settings(BaseSettings):
-    """Lee la configuración del proceso y de los archivos .env: secretos, base de datos, CORS y Vision."""
     PROJECT_NAME: str = "BlueHawk Inventory API"
     VERSION: str = "1.0.0"
     OPENAI_API_KEY: str = Field(default="", repr=False)

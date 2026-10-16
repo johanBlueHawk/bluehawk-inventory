@@ -8,22 +8,20 @@ from app.api.auth import get_current_user, reject_consulta
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 
+# Lista las categorías ordenadas por nombre.
+# Devuelve todas las categorías del catálogo.
 @router.get("/", response_model=List[CategoryResponse])
 def get_categories(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Lista las categorías ordenadas por nombre.
-    Devuelve todas las categorías del catálogo.
-    """
     return db.query(Category).order_by(Category.name.asc()).all()
 
+# Crea una categoría si el nombre no está vacío ni repetido.
+# Devuelve la categoría nueva. Consulta no puede crearla.
 @router.post("/", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
 def create_category(
     category_in: CategoryCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Crea una categoría si el nombre no está vacío ni repetido.
-    Devuelve la categoría nueva. Consulta no puede crearla.
-    """
     reject_consulta(current_user, "No tiene permisos para crear categorías.")
 
     clean_name = category_in.name.strip()
@@ -47,6 +45,8 @@ def create_category(
     db.refresh(new_cat)
     return new_cat
 
+# Cambia nombre, icono o descripción, rechazando un nombre que ya use otra categoría.
+# Devuelve la categoría guardada.
 @router.put("/{category_id}", response_model=CategoryResponse)
 def update_category(
     category_id: int,
@@ -54,9 +54,6 @@ def update_category(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Cambia nombre, icono o descripción, rechazando un nombre que ya use otra categoría.
-    Devuelve la categoría guardada.
-    """
     reject_consulta(current_user, "No tiene permisos para modificar categorías.")
 
     cat = db.query(Category).filter(Category.id == category_id).first()
@@ -80,15 +77,14 @@ def update_category(
     db.refresh(cat)
     return cat
 
+# Elimina la categoría solo si ningún artículo la usa.
+# Devuelve el id y un mensaje. Solo admin o encargado.
 @router.delete("/{category_id}")
 def delete_category(
     category_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Elimina la categoría solo si ningún artículo la usa.
-    Devuelve el id y un mensaje. Solo admin o encargado.
-    """
     if current_user.role not in [UserRole.ADMIN.value, UserRole.ENCARGADO.value]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo Administradores o Encargados pueden eliminar categorías.")
 

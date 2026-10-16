@@ -4,15 +4,15 @@ from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Bool
 from sqlalchemy.orm import relationship
 from app.db.database import Base
 
+# Roles de acceso: admin, técnico, encargado y consulta.
 class UserRole(str, enum.Enum):
-    """Roles de acceso: admin, técnico, encargado y consulta."""
     ADMIN = "admin"
     TECNICO = "tecnico"
     ENCARGADO = "encargado"
     CONSULTA = "consulta"
 
+# Estados operativos de un artículo, desde Nuevo hasta Desechado.
 class AssetStatus(str, enum.Enum):
-    """Estados operativos de un artículo, desde Nuevo hasta Desechado."""
     NUEVO = "Nuevo"
     ACTIVO = "Activo"
     EN_ALMACEN = "En almacén"
@@ -23,8 +23,8 @@ class AssetStatus(str, enum.Enum):
     RETIRADO = "Retirado"
     DESECHADO = "Desechado"
 
+# Cuenta de acceso: credenciales, nombre, rol y si sigue activa.
 class User(Base):
-    """Cuenta de acceso: credenciales, nombre, rol y si sigue activa."""
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -39,8 +39,8 @@ class User(Base):
     created_assets = relationship("Asset", back_populates="creator")
     audit_logs = relationship("AuditLog", back_populates="user")
 
+# Tipo de equipo del catálogo, con nombre único e icono.
 class Category(Base):
-    """Tipo de equipo del catálogo, con nombre único e icono."""
     __tablename__ = "categories"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -50,8 +50,8 @@ class Category(Base):
 
     assets = relationship("Asset", back_populates="category")
 
+# Lugar físico del edificio, desglosado y también como ruta completa.
 class Location(Base):
-    """Lugar físico del edificio, desglosado y también como ruta completa."""
     __tablename__ = "locations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -64,8 +64,8 @@ class Location(Base):
 
     assets = relationship("Asset", back_populates="location")
 
+# Artículo del inventario: código interno, serie, MAC, estado, asignación y préstamo.
 class Asset(Base):
-    """Artículo del inventario: código interno, serie, MAC, estado, asignación y préstamo."""
     __tablename__ = "assets"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -100,8 +100,8 @@ class Asset(Base):
     photos = relationship("AssetPhoto", back_populates="asset", cascade="all, delete-orphan")
     audit_logs = relationship("AuditLog", back_populates="asset", passive_deletes=True)
 
+# Foto asociada a un artículo, con ruta, pie y marca de foto principal.
 class AssetPhoto(Base):
-    """Foto asociada a un artículo, con ruta, pie y marca de foto principal."""
     __tablename__ = "asset_photos"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -113,8 +113,8 @@ class AssetPhoto(Base):
 
     asset = relationship("Asset", back_populates="photos")
 
+# Registro inmutable de un cambio: quién, qué campo, valor anterior y valor nuevo.
 class AuditLog(Base):
-    """Registro inmutable de un cambio: quién, qué campo, valor anterior y valor nuevo."""
     __tablename__ = "audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)

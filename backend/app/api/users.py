@@ -10,10 +10,9 @@ from app.api.auth import get_current_user
 
 router = APIRouter(prefix="/users", tags=["users"])
 
+# Exige que la sesión pertenezca a un administrador.
+# Devuelve ese usuario, o 403 si el rol es otro.
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    """Exige que la sesión pertenezca a un administrador.
-    Devuelve ese usuario, o 403 si el rol es otro.
-    """
     if current_user.role != UserRole.ADMIN.value:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -21,39 +20,36 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
         )
     return current_user
 
+# Lista las cuentas del sistema en orden de id.
+# Devuelve todos los usuarios, activos e inactivos.
 @router.get("/", response_model=List[UserResponse])
 def get_users(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
-    """Lista las cuentas del sistema en orden de id.
-    Devuelve todos los usuarios, activos e inactivos.
-    """
     return db.query(User).order_by(User.id.asc()).all()
 
+# Busca una cuenta por id.
+# Devuelve el usuario, o 404 si no existe.
 @router.get("/{user_id}", response_model=UserResponse)
 def get_user_by_id(
     user_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
-    """Busca una cuenta por id.
-    Devuelve el usuario, o 404 si no existe.
-    """
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
     return user
 
+# Crea una cuenta si el usuario, el correo y el rol son válidos y la contraseña tiene al menos 8 caracteres.
+# Devuelve el usuario nuevo.
 @router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def create_user(
     user_in: UserCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
-    """Crea una cuenta si el usuario, el correo y el rol son válidos y la contraseña tiene al menos 8 caracteres.
-    Devuelve el usuario nuevo.
-    """
     # Check existing username
     if db.query(User).filter(User.username == user_in.username).first():
         raise HTTPException(
@@ -95,6 +91,8 @@ def create_user(
     db.refresh(new_user)
     return new_user
 
+# Actualiza nombre, correo, rol, estado o contraseña, e impide que un admin se quite el acceso a sí mismo.
+# Devuelve el usuario guardado.
 @router.put("/{user_id}", response_model=UserResponse)
 def update_user(
     user_id: int,
@@ -102,9 +100,6 @@ def update_user(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
-    """Actualiza nombre, correo, rol, estado o contraseña, e impide que un admin se quite el acceso a sí mismo.
-    Devuelve el usuario guardado.
-    """
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")
@@ -159,15 +154,14 @@ def update_user(
     db.refresh(user)
     return user
 
+# Desactiva la cuenta para conservar la bitácora; no borra la fila.
+# Devuelve el id y un mensaje. Un admin no puede desactivarse a sí mismo.
 @router.delete("/{user_id}")
 def delete_or_deactivate_user(
     user_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
-    """Desactiva la cuenta para conservar la bitácora; no borra la fila.
-    Devuelve el id y un mensaje. Un admin no puede desactivarse a sí mismo.
-    """
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuario no encontrado")

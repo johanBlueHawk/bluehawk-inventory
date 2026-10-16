@@ -13,17 +13,15 @@ from app.schemas.user import UserResponse, Token, UserLogin
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/token", auto_error=False)
 
+# Impide que el rol Consulta escriba. Cada ruta conserva su propio texto.
+# No devuelve nada. Lanza 403 con ese texto cuando el usuario es Consulta.
 def reject_consulta(user: User, detail: str) -> None:
-    """Impide que el rol Consulta escriba. Cada ruta conserva su propio texto.
-    No devuelve nada. Lanza 403 con ese texto cuando el usuario es Consulta.
-    """
     if user.role == UserRole.CONSULTA.value:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
 
+# Decodifica el JWT y carga la cuenta activa que representa.
+# Devuelve el usuario, o 401/403/404 si el token falta, no vale o la cuenta está suspendida.
 def user_from_access_token(token: Optional[str], db: Session) -> User:
-    """Decodifica el JWT y carga la cuenta activa que representa.
-    Devuelve el usuario, o 401/403/404 si el token falta, no vale o la cuenta está suspendida.
-    """
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -45,10 +43,9 @@ def user_from_access_token(token: Optional[str], db: Session) -> User:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cuenta de usuario desactivada o suspendida.")
     return user
 
+# Comprueba usuario y contraseña y firma la sesión.
+# Devuelve el token Bearer y la ficha. El texto de credenciales inválidas lo elige cada ruta.
 def issue_login_token(username: str, password: str, db: Session, invalid_detail: str):
-    """Comprueba usuario y contraseña y firma la sesión.
-    Devuelve el token Bearer y la ficha. El texto de credenciales inválidas lo elige cada ruta.
-    """
     user = db.query(User).filter(User.username == username).first()
     if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(
@@ -67,27 +64,24 @@ def issue_login_token(username: str, password: str, db: Session, invalid_detail:
         "user": user
     }
 
+# Valida el JWT del encabezado y carga el usuario activo que representa.
+# Devuelve el usuario, o 401/403 si el token falta, expiró o la cuenta está suspendida.
 def get_current_user(token: Optional[str] = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
-    """Valida el JWT del encabezado y carga el usuario activo que representa.
-    Devuelve el usuario, o 401/403 si el token falta, expiró o la cuenta está suspendida.
-    """
     return user_from_access_token(token, db)
 
+# Acepta el JWT del encabezado o de la query, para descargas que no pueden enviar Bearer.
+# Devuelve el mismo usuario activo que get_current_user.
 def get_current_user_from_token_or_query(
     header_token: Optional[str] = Depends(oauth2_scheme),
     token: Optional[str] = None,
     db: Session = Depends(get_db)
 ) -> User:
-    """Acepta el JWT del encabezado o de la query, para descargas que no pueden enviar Bearer.
-    Devuelve el mismo usuario activo que get_current_user.
-    """
     return user_from_access_token(header_token or token, db)
 
+# Comprueba usuario y contraseña enviados como formulario OAuth2.
+# Devuelve el token Bearer y la ficha del usuario.
 @router.post("/token", response_model=Token)
 def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    """Comprueba usuario y contraseña enviados como formulario OAuth2.
-    Devuelve el token Bearer y la ficha del usuario.
-    """
     return issue_login_token(
         form_data.username,
         form_data.password,
@@ -95,18 +89,16 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
         "Credenciales incorrectas (usuario o contraseña)",
     )
 
+# Comprueba usuario y contraseña enviados en JSON, que es el acceso de la aplicación.
+# Devuelve el token Bearer y la ficha del usuario.
 @router.post("/login", response_model=Token)
 def login_json(credentials: UserLogin, db: Session = Depends(get_db)):
-    """Comprueba usuario y contraseña enviados en JSON, que es el acceso de la aplicación.
-    Devuelve el token Bearer y la ficha del usuario.
-    """
     return issue_login_token(credentials.username, credentials.password, db, "Usuario o contraseña incorrectos")
 
+# Identifica la sesión actual.
+# Devuelve el usuario del token, sin volver a consultar credenciales.
 @router.get("/me", response_model=UserResponse)
 def read_users_me(current_user: User = Depends(get_current_user)):
-    """Identifica la sesión actual.
-    Devuelve el usuario del token, sin volver a consultar credenciales.
-    """
     return current_user
 
 

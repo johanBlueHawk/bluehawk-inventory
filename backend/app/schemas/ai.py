@@ -4,17 +4,16 @@ import binascii
 import re
 from pydantic import BaseModel, Field, field_validator
 
+# Texto del código y, si hay, la foto de la etiqueta en data URL.
 class LabelParseRequest(BaseModel):
-    """Texto del código y, si hay, la foto de la etiqueta en data URL."""
     raw_text: str = Field(default="", max_length=10000)
     image_data_url: Optional[str] = Field(default=None, max_length=8_000_100)
 
+    # Acepta solo JPEG, PNG o WebP en base64, de hasta 6 MB, y comprueba la firma del archivo.
+    # Devuelve el mismo data URL si es válido.
     @field_validator("image_data_url")
     @classmethod
     def validate_image(cls, value):
-        """Acepta solo JPEG, PNG o WebP en base64, de hasta 6 MB, y comprueba la firma del archivo.
-        Devuelve el mismo data URL si es válido.
-        """
         if value is None:
             return value
         match = re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)", value)
@@ -30,8 +29,8 @@ class LabelParseRequest(BaseModel):
             raise ValueError("Foto inválida o mayor de 6 MB")
         return value
 
+# Lectura de la etiqueta: datos sugeridos, confianza, duplicado y si puede darse de alta sola.
 class LabelParseResponse(BaseModel):
-    """Lectura de la etiqueta: datos sugeridos, confianza, duplicado y si puede darse de alta sola."""
     brand: Optional[str] = None
     model: Optional[str] = None
     serial_number: Optional[str] = None

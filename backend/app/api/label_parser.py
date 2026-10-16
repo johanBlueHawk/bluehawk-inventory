@@ -1,4 +1,4 @@
-"""Lectura heurística de etiquetas: MAC, serie, marca y categoría."""
+# Lectura heurística de etiquetas: MAC, serie, marca y categoría.
 import re
 from typing import Optional, Tuple
 
@@ -87,10 +87,9 @@ KNOWN_MODELS = [
     {"pattern": r"(?:linkiq|microscanner)", "brand": "Fluke Networks", "model": "Certificador / Comprobador de Cable", "category": "Herramientas"}
 ]
 
+# Busca una MAC en formato con separadores, Cisco o doce hexadecimales.
+# Devuelve la MAC en mayúsculas separada por dos puntos, o None.
 def extract_mac_address(text: str) -> Optional[str]:
-    """Busca una MAC en formato con separadores, Cisco o doce hexadecimales.
-    Devuelve la MAC en mayúsculas separada por dos puntos, o None.
-    """
     # 1. Standard colon or hyphen separated MAC: 00:1A:2B:3C:4D:5E or 00-1A-2B-3C-4D-5E
     match = re.search(r"\b([0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2})\b", text)
     if match:
@@ -110,10 +109,9 @@ def extract_mac_address(text: str) -> Optional[str]:
 
     return None
 
+# Busca un número de serie junto a etiquetas S/N, Service Tag o formatos Dell, Cisco y Ubiquiti.
+# Devuelve el serial en mayúsculas, o None si no hay uno identificable.
 def extract_serial_number(text: str, detected_mac: Optional[str] = None) -> Optional[str]:
-    """Busca un número de serie junto a etiquetas S/N, Service Tag o formatos Dell, Cisco y Ubiquiti.
-    Devuelve el serial en mayúsculas, o None si no hay uno identificable.
-    """
     # 1. Look for explicit S/N labels
     patterns = [
         r"(?i)(?:S/N|SN|Serial\s*(?:Number|No\.?|#)?|Service\s*Tag|ST)[\s:=#]+([A-Za-z0-9\-_]{5,26})\b",
@@ -144,10 +142,9 @@ def extract_serial_number(text: str, detected_mac: Optional[str] = None) -> Opti
 
     return None
 
+# Compara el texto con el catálogo de modelos y, si no hay modelo, con marcas y categorías amplias.
+# Devuelve marca, modelo y categoría sugerida; el modelo puede ser None.
 def detect_hardware_profile(text: str) -> Tuple[Optional[str], Optional[str], Optional[str]]:
-    """Compara el texto con el catálogo de modelos y, si no hay modelo, con marcas y categorías amplias.
-    Devuelve marca, modelo y categoría sugerida; el modelo puede ser None.
-    """
     lower_text = text.lower()
     
     # Check known models catalog
@@ -195,10 +192,9 @@ def detect_hardware_profile(text: str) -> Tuple[Optional[str], Optional[str], Op
 
     return detected_brand, None, detected_category
 
+# Interpreta el texto de una etiqueta y cruza serie y MAC con el inventario.
+# Devuelve la ficha sugerida, la confianza y un aviso si el equipo ya existe.
 def parse_text_label(payload: LabelParseRequest, db: Session):
-    """Interpreta el texto de una etiqueta y cruza serie y MAC con el inventario.
-    Devuelve la ficha sugerida, la confianza y un aviso si el equipo ya existe.
-    """
     text = payload.raw_text.strip()
     if not text:
         return LabelParseResponse(
@@ -287,10 +283,9 @@ def parse_text_label(payload: LabelParseRequest, db: Session):
     )
 
 
+# Comprueba si el valor aparece en el texto de la etiqueta, ignorando puntuación y espacios.
+# Devuelve True solo cuando el valor normalizado está contenido en el texto.
 def evidence_contains(text: str, value: Optional[str]) -> bool:
-    """Comprueba si el valor aparece en el texto de la etiqueta, ignorando puntuación y espacios.
-    Devuelve True solo cuando el valor normalizado está contenido en el texto.
-    """
     clean = lambda v: re.sub(r"[^A-Z0-9]", "", v.upper())
     return bool(value and clean(value) and clean(value) in clean(text))
 

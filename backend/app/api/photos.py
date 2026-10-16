@@ -15,6 +15,8 @@ ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
+# Guarda una foto JPG, PNG o WebP de hasta 10 MB y la anota en la bitácora.
+# Devuelve el id, la ruta y si quedó como foto principal.
 @router.post("/upload/{asset_id}")
 async def upload_asset_photo(
     asset_id: int,
@@ -24,9 +26,6 @@ async def upload_asset_photo(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Guarda una foto JPG, PNG o WebP de hasta 10 MB y la anota en la bitácora.
-    Devuelve el id, la ruta y si quedó como foto principal.
-    """
     asset = db.query(Asset).filter(Asset.id == asset_id).first()
     if not asset:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")

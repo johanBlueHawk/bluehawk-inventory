@@ -8,10 +8,9 @@ from app.api.auth import get_current_user, reject_consulta
 
 router = APIRouter(prefix="/locations", tags=["locations"])
 
+# Une edificio, piso, sala, rack y caja en una sola ruta legible.
+# Devuelve el texto separado por « > », omitiendo rack o caja vacíos.
 def build_full_path(building: str, floor: str, room_or_office: str, rack_or_shelf: str = None, box_or_area: str = None) -> str:
-    """Une edificio, piso, sala, rack y caja en una sola ruta legible.
-    Devuelve el texto separado por « > », omitiendo rack o caja vacíos.
-    """
     parts = [building.strip(), floor.strip(), room_or_office.strip()]
     if rack_or_shelf and rack_or_shelf.strip():
         parts.append(rack_or_shelf.strip())
@@ -19,22 +18,20 @@ def build_full_path(building: str, floor: str, room_or_office: str, rack_or_shel
         parts.append(box_or_area.strip())
     return " > ".join(parts)
 
+# Lista las ubicaciones por su ruta completa.
+# Devuelve todas las ubicaciones registradas.
 @router.get("/", response_model=List[LocationResponse])
 def get_locations(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Lista las ubicaciones por su ruta completa.
-    Devuelve todas las ubicaciones registradas.
-    """
     return db.query(Location).order_by(Location.full_path.asc()).all()
 
+# Registra una ubicación y calcula su ruta, rechazando una ruta ya existente.
+# Devuelve la ubicación nueva. Consulta no puede crearla.
 @router.post("/", response_model=LocationResponse, status_code=status.HTTP_201_CREATED)
 def create_location(
     location_in: LocationCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Registra una ubicación y calcula su ruta, rechazando una ruta ya existente.
-    Devuelve la ubicación nueva. Consulta no puede crearla.
-    """
     reject_consulta(current_user, "No tiene permisos para registrar ubicaciones.")
 
     bldg = (location_in.building or "Blue Hawk").strip()
@@ -68,6 +65,8 @@ def create_location(
     db.refresh(new_loc)
     return new_loc
 
+# Actualiza los tramos de la ubicación y vuelve a armar la ruta si cambió.
+# Devuelve la ubicación guardada.
 @router.put("/{location_id}", response_model=LocationResponse)
 def update_location(
     location_id: int,
@@ -75,9 +74,6 @@ def update_location(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Actualiza los tramos de la ubicación y vuelve a armar la ruta si cambió.
-    Devuelve la ubicación guardada.
-    """
     reject_consulta(current_user, "No tiene permisos para modificar ubicaciones.")
 
     loc = db.query(Location).filter(Location.id == location_id).first()
@@ -112,15 +108,14 @@ def update_location(
     db.refresh(loc)
     return loc
 
+# Elimina la ubicación solo si ningún artículo está allí.
+# Devuelve el id y un mensaje. Solo admin o encargado.
 @router.delete("/{location_id}")
 def delete_location(
     location_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Elimina la ubicación solo si ningún artículo está allí.
-    Devuelve el id y un mensaje. Solo admin o encargado.
-    """
     if current_user.role not in [UserRole.ADMIN.value, UserRole.ENCARGADO.value]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo Administradores o Encargados pueden eliminar ubicaciones.")
 

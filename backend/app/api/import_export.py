@@ -12,14 +12,13 @@ from app.api.asset_codes import generate_internal_code
 
 router = APIRouter(prefix="/data", tags=["import-export"])
 
+# Exporta el inventario a CSV con BOM para que Excel respete los acentos.
+# Devuelve el archivo para descargar.
 @router.get("/export/csv")
 def export_assets_csv(
     db: Session = Depends(get_db), 
     current_user: User = Depends(get_current_user_from_token_or_query)
 ):
-    """Exporta el inventario a CSV con BOM para que Excel respete los acentos.
-    Devuelve el archivo para descargar.
-    """
     assets = db.query(Asset).order_by(Asset.internal_code.asc()).all()
 
     output = io.StringIO()
@@ -74,15 +73,14 @@ def export_assets_csv(
         headers={"Content-Disposition": f'attachment; filename="{filename}"'}
     )
 
+# Importa filas de un CSV, omite series repetidas y asigna un código interno a cada alta.
+# Devuelve cuántos se crearon, cuántos se omitieron y hasta cinco errores.
 @router.post("/import/csv")
 async def import_assets_csv(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Importa filas de un CSV, omite series repetidas y asigna un código interno a cada alta.
-    Devuelve cuántos se crearon, cuántos se omitieron y hasta cinco errores.
-    """
     if current_user.role not in [UserRole.ADMIN.value, UserRole.ENCARGADO.value]:
         raise HTTPException(status_code=403, detail="Permiso denegado para importar datos masivos")
 
@@ -103,11 +101,9 @@ async def import_assets_csv(
 
     header = [h.strip().lower() for h in rows[0]]
     
-    # Map column indexes
+    # Localiza la primera columna cuyo encabezado contiene alguno de los nombres.
+    # Devuelve el índice, o -1 si ninguna coincide.
     def get_col(names):
-        """Localiza la primera columna cuyo encabezado contiene alguno de los nombres.
-        Devuelve el índice, o -1 si ninguna coincide.
-        """
         for n in names:
             for idx, h in enumerate(header):
                 if n in h:
@@ -226,11 +222,10 @@ async def import_assets_csv(
         "errors": errors[:5]
     }
 
+# Borra los artículos cuyo nombre empieza por [DEMO].
+# Devuelve cuántos se eliminaron. Solo un administrador.
 @router.post("/clean-demo-assets")
 def clean_demo_assets(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Borra los artículos cuyo nombre empieza por [DEMO].
-    Devuelve cuántos se eliminaron. Solo un administrador.
-    """
     if current_user.role != UserRole.ADMIN.value:
         raise HTTPException(status_code=403, detail="Solo el Administrador puede limpiar los datos de prueba")
 
@@ -245,11 +240,10 @@ def clean_demo_assets(db: Session = Depends(get_db), current_user: User = Depend
         "deleted_count": count
     }
 
+# Vuelve a insertar el catálogo y los equipos de demostración que falten.
+# Devuelve un mensaje de confirmación. Solo un administrador.
 @router.post("/restore-demo-assets")
 def restore_demo_assets(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Vuelve a insertar el catálogo y los equipos de demostración que falten.
-    Devuelve un mensaje de confirmación. Solo un administrador.
-    """
     if current_user.role != UserRole.ADMIN.value:
         raise HTTPException(status_code=403, detail="Solo el Administrador puede restaurar los datos de prueba")
 

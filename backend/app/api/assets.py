@@ -19,25 +19,22 @@ STATUSES_THAT_CLOSE_LOAN = (
     AssetStatus.DESECHADO.value,
 )
 
+# Indica si el artículo está asignado por estado o por un nombre de responsable.
+# Devuelve True cuando corresponde abrir o conservar el préstamo.
 def person_holds_asset(status: Optional[str], assigned_to: Optional[str]) -> bool:
-    """Indica si el artículo está asignado por estado o por un nombre de responsable.
-    Devuelve True cuando corresponde abrir o conservar el préstamo.
-    """
     return status == AssetStatus.ASIGNADO.value or bool(assigned_to and assigned_to.strip())
 
+# Abre un préstamo de 15 días si está asignado y todavía no tiene fecha de inicio.
+# Devuelve inicio y vencimiento. Si no aplica, devuelve las mismas fechas recibidas.
 def ensure_loan_window(start: Optional[datetime], due: Optional[datetime], assigned: bool):
-    """Abre un préstamo de 15 días si está asignado y todavía no tiene fecha de inicio.
-    Devuelve inicio y vencimiento. Si no aplica, devuelve las mismas fechas recibidas.
-    """
     if assigned and not start:
         start = datetime.now(timezone.utc)
         due = start + timedelta(days=LOAN_DAYS)
     return start, due
 
+# Después de editar, abre 15 días si queda asignado sin inicio, o cierra el préstamo si volvió a stock o se retiró.
+# No devuelve nada. Modifica las fechas del artículo.
 def apply_loan_on_update(asset: Asset) -> None:
-    """Después de editar, abre 15 días si queda asignado sin inicio, o cierra el préstamo si volvió a stock o se retiró.
-    No devuelve nada. Modifica las fechas del artículo.
-    """
     if person_holds_asset(asset.status, asset.assigned_to):
         start, due = ensure_loan_window(asset.loan_start_date, asset.loan_due_date, True)
         asset.loan_start_date = start
@@ -46,11 +43,10 @@ def apply_loan_on_update(asset: Asset) -> None:
         asset.loan_start_date = None
         asset.loan_due_date = None
 
+# Busca un número de serie ya registrado, sin distinguir mayúsculas ni espacios.
+# Devuelve si existe y, cuando existe, el id, el código interno y el nombre.
 @router.get("/check-serial/{serial_number}", response_model=SerialCheckResponse)
 def check_serial(serial_number: str, exclude_id: Optional[int] = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Busca un número de serie ya registrado, sin distinguir mayúsculas ni espacios.
-    Devuelve si existe y, cuando existe, el id, el código interno y el nombre.
-    """
     clean_serial = serial_number.strip()
     if not clean_serial:
         return {"exists": False}
@@ -67,6 +63,8 @@ def check_serial(serial_number: str, exclude_id: Optional[int] = None, db: Sessi
         }
     return {"exists": False}
 
+# Lista artículos filtrados por texto, categoría, ubicación y estado.
+# Devuelve la página pedida, ordenada según sort_by.
 @router.get("/", response_model=List[AssetResponse])
 def get_assets(
     query: Optional[str] = None,
@@ -79,9 +77,6 @@ def get_assets(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Lista artículos filtrados por texto, categoría, ubicación y estado.
-    Devuelve la página pedida, ordenada según sort_by.
-    """
     stmt = asset_detail_query(db)
 
     if query:
@@ -125,15 +120,14 @@ def get_assets(
 
     return stmt.all()
 
+# Registra un artículo, rechaza serie o MAC duplicadas y abre el préstamo de 15 días si queda asignado.
+# Devuelve el artículo creado, con su código interno y la bitácora de alta.
 @router.post("/", response_model=AssetResponse, status_code=status.HTTP_201_CREATED)
 def create_asset(
     asset_in: AssetCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Registra un artículo, rechaza serie o MAC duplicadas y abre el préstamo de 15 días si queda asignado.
-    Devuelve el artículo creado, con su código interno y la bitácora de alta.
-    """
     reject_consulta(current_user, "El rol de Consulta no tiene permisos para registrar artículos")
 
     # Validate duplicate serial if provided
@@ -203,11 +197,10 @@ def create_asset(
 
     return new_asset
 
+# Busca la ficha por código interno BH, sin distinguir mayúsculas.
+# Devuelve el artículo con sus relaciones, o 404 si no existe.
 @router.get("/code/{internal_code}", response_model=AssetResponse)
 def get_asset_by_internal_code(internal_code: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Busca la ficha por código interno BH, sin distinguir mayúsculas.
-    Devuelve el artículo con sus relaciones, o 404 si no existe.
-    """
     clean_code = internal_code.strip()
     asset = asset_detail_query(db).filter(Asset.internal_code.ilike(clean_code)).first()
 
@@ -215,17 +208,18 @@ def get_asset_by_internal_code(internal_code: str, db: Session = Depends(get_db)
         raise HTTPException(status_code=404, detail=f"No se encontró ningún artículo con código '{clean_code}'")
     return asset
 
+# Carga la ficha completa de un artículo por su id.
+# Devuelve el artículo con sus relaciones, o 404 si no existe.
 @router.get("/{asset_id}", response_model=AssetResponse)
 def get_asset_by_id(asset_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Carga la ficha completa de un artículo por su id.
-    Devuelve el artículo con sus relaciones, o 404 si no existe.
-    """
     asset = asset_detail_query(db).filter(Asset.id == asset_id).first()
 
     if not asset:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
     return asset
 
+# Actualiza los campos enviados, anota cada cambio en la bitácora y ajusta el plazo de préstamo.
+# Devuelve el artículo ya guardado.
 @router.put("/{asset_id}", response_model=AssetResponse)
 def update_asset(
     asset_id: int,
@@ -233,9 +227,6 @@ def update_asset(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Actualiza los campos enviados, anota cada cambio en la bitácora y ajusta el plazo de préstamo.
-    Devuelve el artículo ya guardado.
-    """
     reject_consulta(current_user, "El rol de Consulta no tiene permisos para modificar artículos")
 
     asset = db.query(Asset).filter(Asset.id == asset_id).first()
@@ -277,6 +268,8 @@ def update_asset(
     db.refresh(asset)
     return asset
 
+# Pasa el artículo a Retirado o Desechado y deja constancia del motivo.
+# Devuelve el artículo con el estado nuevo. Solo admin o encargado.
 @router.post("/{asset_id}/retire", response_model=AssetResponse)
 def retire_asset(
     asset_id: int,
@@ -285,9 +278,6 @@ def retire_asset(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Pasa el artículo a Retirado o Desechado y deja constancia del motivo.
-    Devuelve el artículo con el estado nuevo. Solo admin o encargado.
-    """
     if current_user.role not in [UserRole.ADMIN.value, UserRole.ENCARGADO.value]:
         raise HTTPException(status_code=403, detail="Solo Administradores o Encargados pueden retirar o desechar artículos")
 

@@ -22,10 +22,9 @@ engine = create_engine(
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+# Abre una sesión de SQLAlchemy para una petición y la cierra al terminar.
+# Devuelve la sesión al endpoint que la pide con Depends.
 def get_db():
-    """Abre una sesión de SQLAlchemy para una petición y la cierra al terminar.
-    Devuelve la sesión al endpoint que la pide con Depends.
-    """
     db = SessionLocal()
     try:
         yield db

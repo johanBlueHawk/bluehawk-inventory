@@ -4,8 +4,8 @@ from pydantic import BaseModel
 from app.schemas.category import CategoryResponse
 from app.schemas.location import LocationResponse
 
+# Foto de un artículo tal como se entrega en la API.
 class PhotoResponse(BaseModel):
-    """Foto de un artículo tal como se entrega en la API."""
     id: int
     file_path: str
     is_primary: bool
@@ -15,8 +15,8 @@ class PhotoResponse(BaseModel):
     class Config:
         from_attributes = True
 
+# Entrada de bitácora tal como se entrega en la ficha del artículo.
 class AuditLogResponse(BaseModel):
-    """Entrada de bitácora tal como se entrega en la ficha del artículo."""
     id: int
     asset_id: Optional[int] = None
     user_id: Optional[int] = None
@@ -30,8 +30,8 @@ class AuditLogResponse(BaseModel):
     class Config:
         from_attributes = True
 
+# Campos editables de un artículo, compartidos por el alta y la respuesta.
 class AssetBase(BaseModel):
-    """Campos editables de un artículo, compartidos por el alta y la respuesta."""
     name: str
     description: Optional[str] = None
     category_id: int
@@ -49,12 +49,12 @@ class AssetBase(BaseModel):
     supplier: Optional[str] = None
     notes: Optional[str] = None
 
+# Cuerpo para registrar un artículo. Hereda todos los campos de AssetBase.
 class AssetCreate(AssetBase):
-    """Cuerpo para registrar un artículo. Hereda todos los campos de AssetBase."""
     pass
 
+# Cuerpo para modificar un artículo. Cada campo es opcional y solo se aplica si viene en la petición.
 class AssetUpdate(BaseModel):
-    """Cuerpo para modificar un artículo. Cada campo es opcional y solo se aplica si viene en la petición."""
     name: Optional[str] = None
     description: Optional[str] = None
     category_id: Optional[int] = None
@@ -72,8 +72,8 @@ class AssetUpdate(BaseModel):
     supplier: Optional[str] = None
     notes: Optional[str] = None
 
+# Ficha completa: código, fechas, categoría, ubicación, fotos y bitácora.
 class AssetResponse(AssetBase):
-    """Ficha completa: código, fechas, categoría, ubicación, fotos y bitácora."""
     id: int
     internal_code: str
     created_by_id: Optional[int] = None
@@ -87,8 +87,8 @@ class AssetResponse(AssetBase):
     class Config:
         from_attributes = True
 
+# Resultado de buscar una serie: si existe y, en ese caso, a qué artículo pertenece.
 class SerialCheckResponse(BaseModel):
-    """Resultado de buscar una serie: si existe y, en ese caso, a qué artículo pertenece."""
     exists: bool
     asset_id: Optional[int] = None
     internal_code: Optional[str] = None

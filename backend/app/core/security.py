@@ -6,10 +6,9 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Union
 from app.core.config import settings
 
+# Genera un hash PBKDF2-SHA256 con sal aleatoria.
+# Devuelve la cadena sal$hash para guardarla en la cuenta.
 def get_password_hash(password: str) -> str:
-    """Genera un hash PBKDF2-SHA256 con sal aleatoria.
-    Devuelve la cadena sal$hash para guardarla en la cuenta.
-    """
     salt = os.urandom(16).hex()
     key = hashlib.pbkdf2_hmac(
         'sha256',
@@ -19,10 +18,9 @@ def get_password_hash(password: str) -> str:
     )
     return f"{salt}${key.hex()}"
 
+# Compara la contraseña con el hash guardado en tiempo constante.
+# Devuelve True si coinciden y False si el formato es inválido o no coincide.
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Compara la contraseña con el hash guardado en tiempo constante.
-    Devuelve True si coinciden y False si el formato es inválido o no coincide.
-    """
     try:
         salt, key_hex = hashed_password.split('$')
         new_key = hashlib.pbkdf2_hmac(
@@ -35,10 +33,9 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     except Exception:
         return False
 
+# Firma un JWT con el usuario en sub y la caducidad configurada.
+# Devuelve el token codificado.
 def create_access_token(subject: Union[str, Any], expires_delta: timedelta = None) -> str:
-    """Firma un JWT con el usuario en sub y la caducidad configurada.
-    Devuelve el token codificado.
-    """
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:

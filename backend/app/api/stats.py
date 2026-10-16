@@ -9,11 +9,10 @@ from app.api.auth import get_current_user
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 
+# Cuenta artículos por estado, préstamos vencidos, categorías y la actividad reciente.
+# Devuelve los contadores, el top de categorías y las últimas altas y bitácoras.
 @router.get("/dashboard")
 def get_dashboard_metrics(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> Dict[str, Any]:
-    """Cuenta artículos por estado, préstamos vencidos, categorías y la actividad reciente.
-    Devuelve los contadores, el top de categorías y las últimas altas y bitácoras.
-    """
     total_assets = db.query(Asset).count()
     active_assets = db.query(Asset).filter(Asset.status == AssetStatus.ACTIVO.value).count()
     in_storage_assets = db.query(Asset).filter(Asset.status == AssetStatus.EN_ALMACEN.value).count()

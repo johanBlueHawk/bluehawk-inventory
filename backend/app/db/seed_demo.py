@@ -5,10 +5,9 @@ from app.db.database import SessionLocal, engine, Base
 from app.db.models import User, Category, Location, Asset, AssetPhoto, AuditLog, UserRole, AssetStatus
 from app.core.security import get_password_hash
 
+# Inserta usuarios, categorías, ubicaciones y equipos de demostración solo si todavía no existen.
+# No devuelve valor. En PostgreSQL toma un candado para que varios workers no dupliquen filas.
 def seed_database():
-    """Inserta usuarios, categorías, ubicaciones y equipos de demostración solo si todavía no existen.
-    No devuelve valor. En PostgreSQL toma un candado para que varios workers no dupliquen filas.
-    """
     Base.metadata.create_all(bind=engine)
     db: Session = SessionLocal()
 

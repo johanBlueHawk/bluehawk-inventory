@@ -1,4 +1,4 @@
-"""Equipment label extraction. API secrets and images stay out of logs."""
+# Equipment label extraction. API secrets and images stay out of logs.
 import json
 from typing import Optional
 
@@ -8,8 +8,8 @@ from pydantic import BaseModel, Field, ValidationError
 from app.core.config import settings
 
 
+# Datos que Vision debe devolver de una etiqueta: marca, modelo, serie, MAC, categoría y confianza.
 class VisionExtraction(BaseModel):
-    """Datos que Vision debe devolver de una etiqueta: marca, modelo, serie, MAC, categoría y confianza."""
     brand: Optional[str] = Field(max_length=100)
     model: Optional[str] = Field(max_length=100)
     serial_number: Optional[str] = Field(max_length=100)
@@ -22,14 +22,14 @@ class VisionExtraction(BaseModel):
     warning: Optional[str] = Field(max_length=500)
 
 
+# Vision no pudo leer la etiqueta. El mensaje es seguro para mostrarlo al usuario.
 class VisionUnavailable(Exception):
-    """Vision no pudo leer la etiqueta. El mensaje es seguro para mostrarlo al usuario."""
+    pass
 
 
+# Envía la foto y el texto del código a OpenAI y exige una respuesta con el esquema de la etiqueta.
+# Devuelve la extracción validada, o lanza VisionUnavailable si falta cuota, clave o la foto no se lee.
 def analyze_equipment(image_data_url: str, raw_text: str, categories: list[str]) -> VisionExtraction:
-    """Envía la foto y el texto del código a OpenAI y exige una respuesta con el esquema de la etiqueta.
-    Devuelve la extracción validada, o lanza VisionUnavailable si falta cuota, clave o la foto no se lee.
-    """
     if not settings.OPENAI_API_KEY:
         raise VisionUnavailable("Vision no está configurado en el servidor. Revisa OPENAI_API_KEY.")
     schema = VisionExtraction.model_json_schema()

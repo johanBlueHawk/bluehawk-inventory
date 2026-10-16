@@ -19,12 +19,11 @@ from app.api.ai_assist import router as ai_assist_router
 from app.api.users import router as users_router
 
 
+# Agrega cabeceras de seguridad a cada respuesta HTTP.
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
-    """Agrega cabeceras de seguridad a cada respuesta HTTP."""
+    # Aplica nosniff, anti-clickjacking y, en producción, HSTS.
+    # Devuelve la respuesta ya con esas cabeceras.
     async def dispatch(self, request: Request, call_next):
-        """Aplica nosniff, anti-clickjacking y, en producción, HSTS.
-        Devuelve la respuesta ya con esas cabeceras.
-        """
         response: StarletteResponse = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
@@ -72,19 +71,17 @@ app.include_router(photos_router, prefix=api_prefix)
 app.include_router(import_export_router, prefix=api_prefix)
 app.include_router(ai_assist_router, prefix=api_prefix)
 
+# Crea las tablas que falten y carga los datos de demostración si aún no existen.
+# No devuelve valor; un fallo de base de datos aborta el arranque.
 @app.on_event("startup")
 def on_startup():
-    """Crea las tablas que falten y carga los datos de demostración si aún no existen.
-    No devuelve valor; un fallo de base de datos aborta el arranque.
-    """
     Base.metadata.create_all(bind=engine)
     seed_database()
 
+# Presenta el servicio en la raíz.
+# Devuelve el nombre, el estado, la versión y la ruta de la documentación.
 @app.get("/")
 def root():
-    """Presenta el servicio en la raíz.
-    Devuelve el nombre, el estado, la versión y la ruta de la documentación.
-    """
     return {
         "app": "BlueHawk Inventory API",
         "status": "online",
@@ -92,12 +89,11 @@ def root():
         "docs": "/docs"
     }
 
+# Confirma que el proceso está atendiendo peticiones.
+# Devuelve el estado healthy y la versión.
 @app.get("/health")
 @app.get(f"{settings.API_V1_STR}/health")
 def health_check():
-    """Confirma que el proceso está atendiendo peticiones.
-    Devuelve el estado healthy y la versión.
-    """
     return {"status": "healthy", "version": settings.VERSION}
 
 if __name__ == "__main__":

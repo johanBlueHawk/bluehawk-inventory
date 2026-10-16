@@ -1,4 +1,4 @@
-"""Ruta que lee una etiqueta con la heurística local o con OpenAI Vision."""
+# Ruta que lee una etiqueta con la heurística local o con OpenAI Vision.
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -13,11 +13,10 @@ from app.core.vision import analyze_equipment, VisionUnavailable
 router = APIRouter(prefix="/ai", tags=["ai-assist"])
 
 
+# Lee la etiqueta: sin foto usa la heurística; con foto llama a Vision y exige evidencia legible.
+# Devuelve marca, modelo, serie, MAC, categoría y si el alta automática está permitida.
 @router.post("/parse-label", response_model=LabelParseResponse)
 def parse_equipment_label(payload: LabelParseRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Lee la etiqueta: sin foto usa la heurística; con foto llama a Vision y exige evidencia legible.
-    Devuelve marca, modelo, serie, MAC, categoría y si el alta automática está permitida.
-    """
     if not payload.image_data_url:
         return parse_text_label(payload, db)
     categories = db.query(Category).all()
